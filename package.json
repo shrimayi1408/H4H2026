@@ -1,4 +1,9 @@
 {
+  "private": true,
+  "scripts": {
+    "build": "npm install --prefix backend && npm install --prefix FriendZone && npm run build --prefix FriendZone",
+    "start": "node backend/server.js"
+  },
   "dependencies": {
     "firebase": "^12.10.0"
   }

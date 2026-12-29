@@ -30,9 +30,9 @@ export default function Login() {
                 // Check if user profile exists
                 const profileResponse = await api.getProfile(result.userId)
 
-                if (profileResponse && profileResponse.data) {
+                if (profileResponse?.user?.onboardingComplete) {
                     // Profile exists - redirect to dashboard
-                    navigate("/")
+                    navigate("/home")
                 } else {
                     // Profile doesn't exist - redirect to signup/profile creation
                     navigate("/signup")
