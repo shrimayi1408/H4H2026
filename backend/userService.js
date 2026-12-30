@@ -1,12 +1,5 @@
 // backend/userService.js
 import { db } from "./firebase.js";
-import {
-  doc,
-  setDoc,
-  getDoc,
-  collection,
-  getDocs,
-} from "firebase/firestore";
 
 
 // Create or update profile
@@ -15,9 +8,9 @@ import {
 // If it doesn't exist, it creates a new one.
 export async function saveUserProfile(userId, profileData) {
   try {
-    // doc(db, "users", userId) → gets a reference to the document in the "users" collection with ID userId
-    // setDoc() with merge:true → MERGES data instead of overwriting (preserves name, email, etc.)
-    await setDoc(doc(db, "users", userId), {
+    // db.collection("users").doc(userId) → gets a reference to the document in the "users" collection with ID userId
+    // set() with merge:true → MERGES data instead of overwriting (preserves name, email, etc.)
+    await db.collection("users").doc(userId).set({
       ...profileData,   // Spread operator: adds all fields from profileData
       updatedAt: new Date(),    // Adds a timestamp so you know when the profile was last updated
     }, { merge: true });
@@ -33,12 +26,12 @@ export async function saveUserProfile(userId, profileData) {
 export async function getUserProfile(userId) {
   try {
     // Get a reference to the specific document in "users"
-    const docRef = doc(db, "users", userId);
+    const docRef = db.collection("users").doc(userId);
 
     // Fetch the document from Firestore
-    const snapshot = await getDoc(docRef);
+    const snapshot = await docRef.get();
 
-    if (snapshot.exists()) {
+    if (snapshot.exists) {
       // If the document exists, return its data as a JS object
       return snapshot.data();
     }
@@ -57,7 +50,7 @@ export async function getUserProfile(userId) {
 export async function getAllUsers() {
   try {
     // Reference the "users" collection
-    const querySnapshot = await getDocs(collection(db, "users"));
+    const querySnapshot = await db.collection("users").get();
 
     // Array to store all user objects
     const users = [];

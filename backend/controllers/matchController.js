@@ -7,7 +7,7 @@ export async function getMatches(req, res) {
   try {
     const { userId } = req.params;
     const { interests, schedule, mbti, preference } = req.query;
-
+    console.log('First console output IN getMatches');
     // 1. Fetch current user and all other users
     const userProfile = await userService.getUserProfile(userId);
     if (!userProfile) {
@@ -19,22 +19,14 @@ export async function getMatches(req, res) {
     // This is the fix for the "Failed to Fetch" timeout issue
     const usersWithAvailability = await Promise.all(allUsers.map(async (otherUser) => {
       try {
-        // Only fetch if they have a calendar connected
+        // Only fetch if they have a calendar connected since token expires a lot and useless to fetch if not connected
         if (otherUser.calendarConnected) {
           console.log(`📅 Fetching calendar for user ${otherUser.id}`);
           const calendarData = await scheduleMatchService.getUserAvailability(otherUser.id);
 
-          console.log(`📅 User ${otherUser.id}: Found ${calendarData.availability?.length || 0} busy blocks`);
-          if (calendarData.availability && calendarData.availability.length > 0) {
-            console.log(`📅 Sample busy block:`, calendarData.availability[0]);
-          }
-
           // INVERSION: Convert busy events to free slots before matching
           const freeSlots = gcalAlgorithm.calculateFreeSlots(calendarData.availability);
           console.log(`✨ User ${otherUser.id}: Calculated ${freeSlots.length} free slots`);
-          if (freeSlots.length > 0) {
-            console.log(`✨ Sample free slot:`, freeSlots[0]);
-          }
 
           return {
             ...otherUser,

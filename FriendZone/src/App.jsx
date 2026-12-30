@@ -85,6 +85,8 @@ const popupStyle = {
   padding: "30px",
   borderRadius: "12px",
   width: "400px",
+  maxHeight: "85vh",
+  overflowY: "auto",
 };
 
 function App() {
@@ -139,9 +141,12 @@ function Home() {
 }
 
 function Explore({ showPopup, setShowPopup }) {
+
+  console.error('Rendering Explore component. showPopup:', showPopup);
   const [matches, setMatches] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  console.error('Loaded constants. showPopup:', showPopup);
 
   useEffect(() => {
     const fetchMatches = async () => {
@@ -153,7 +158,8 @@ function Explore({ showPopup, setShowPopup }) {
       }
 
       try {
-        const response = await api.getMatches(userId);
+        const response = await api.getMatches(userId); // PROBLEM STARTS HERE IN FRONTEND
+        console.log('📍Fetched matches:', response.matches);
         setMatches(response.matches || []);
       } catch (error) {
         console.error('Failed to fetch matches:', error);
@@ -233,7 +239,7 @@ function Explore({ showPopup, setShowPopup }) {
               {selectedUser.matchDetails?.overlappingSlots?.length > 0 && (
                 <div style={{ marginTop: "15px" }}>
                   <p><strong>Times You're Both Available:</strong></p>
-                  {selectedUser.matchDetails.overlappingSlots.slice(0, 5).map((slot, idx) => {
+                  {selectedUser.matchDetails.overlappingSlots.map((slot, idx) => {
                     // Debug: Log the slot data to console (first slot only)
                     if (idx === 0) console.log('Overlapping slot data:', JSON.stringify(slot, null, 2));
 
@@ -244,7 +250,7 @@ function Explore({ showPopup, setShowPopup }) {
                       if (slot.day.match(/^\d{4}-\d{2}-\d{2}$/)) {
                         // It's an ISO date (2026-03-05)
                         try {
-                          const date = new Date(slot.day);
+                          const date = new Date(`${slot.day}T00:00:00`); // local time, not UTC
                           if (!isNaN(date.getTime())) {
                             const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
                             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -353,7 +359,7 @@ function Profile() {
 
     setIsConnecting(true);
     try {
-      const response = await api.connectGoogleCalendar();
+      const response = await api.loginWithGoogle();
       if (response?.success) {
         setCalendarStatus('connected');
         setShowSuccess(true);

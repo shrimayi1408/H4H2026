@@ -1,7 +1,9 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
+import { readFileSync } from "node:fs";
+import { initializeApp as initializeAdminApp, cert } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries'
 
@@ -18,6 +20,12 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Export Firestore and Auth so other files can use them
-export const db = getFirestore(app);
+// Firestore uses the Admin SDK: the server authenticates with a service account,
+// so Firestore security rules do not apply to it
+const serviceAccount = JSON.parse(
+  readFileSync(new URL("./serviceAccountKey.json", import.meta.url))
+);
+export const db = getFirestore(initializeAdminApp({ credential: cert(serviceAccount) }));
+
+// Auth still uses the client SDK (used by authController.js)
 export const auth = getAuth(app);

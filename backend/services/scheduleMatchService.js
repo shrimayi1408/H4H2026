@@ -7,47 +7,6 @@ import * as googleCalendar from '../algorithms/googleCalendar.js';
 import * as gcalAlgorithm from '../algorithms/gcalAlgorithm.js';
 import * as tokenStore from '../algorithms/tokenStore.js';
 
-/**
- * Convert Google Calendar events to availability slots compatible with algorithm
- * @param {Array} events - Google Calendar events
- * @returns {Array} - Availability slots with day, startTime, endTime
- */
-function convertEventsToAvailability(events) {
-    console.log(`🔄 Converting ${events.length} Google Calendar events to busy blocks`);
-    const busyBlocks = events.map((event) => {
-        const startDate = new Date(event.start.dateTime || event.start.date);
-        const endDate = new Date(event.end.dateTime || event.end.date);
-
-        // Use LOCAL date (not UTC) to match with local times
-        const year = startDate.getFullYear();
-        const month = String(startDate.getMonth() + 1).padStart(2, '0');
-        const day = String(startDate.getDate()).padStart(2, '0');
-        const isoDate = `${year}-${month}-${day}`;
-
-        // Format time as HH:MM (local time)
-        const startTime = `${String(startDate.getHours()).padStart(2, '0')}:${String(startDate.getMinutes()).padStart(2, '0')}`;
-        const endTime = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
-
-        const busyBlock = {
-            date: isoDate, // YYYY-MM-DD
-            day: isoDate, // Algorithm uses "day" field - we use actual date here
-            startTime,
-            endTime,
-            title: event.summary || 'Busy',
-        };
-
-        console.log(`🔄 Event "${event.summary}": ${isoDate} ${startTime}-${endTime}`);
-
-        return busyBlock;
-    });
-
-    console.log(`🔄 Total busy blocks created: ${busyBlocks.length}`);
-    if (busyBlocks.length > 0) {
-        console.log(`🔄 First busy block:`, busyBlocks[0]);
-    }
-
-    return busyBlocks;
-}
 
 /**
  * Get calendar events for a user for the next 2 weeks
@@ -80,6 +39,45 @@ async function getUserAvailability(userId) {
         rawEvents: events,
         timeRange: { from: timeMin, to: timeMax },
     };
+}
+
+/**
+ * Convert Google Calendar events to availability slots compatible with algorithm
+ * @param {Array} events - Google Calendar events
+ * @returns {Array} - Availability slots with day, startTime, endTime
+ */
+function convertEventsToAvailability(events) {
+    console.log(`🔄 Converting ${events.length} Google Calendar events to busy blocks`);
+    const busyBlocks = events.map((event) => {
+        const startDate = new Date(event.start.dateTime || event.start.date);
+        const endDate = new Date(event.end.dateTime || event.end.date);
+
+        // Use LOCAL date (not UTC) to match with local times
+        const year = startDate.getFullYear();
+        const month = String(startDate.getMonth() + 1).padStart(2, '0');
+        const day = String(startDate.getDate()).padStart(2, '0');
+        const isoDate = `${year}-${month}-${day}`;
+
+        // Format time as HH:MM (local time)
+        console.log(`START TIME END TIME Event "${event.summary}": ${isoDate} ${startDate.toLocaleTimeString()} - ${endDate.toLocaleTimeString()}`);
+        const startTime = `${String(startDate.getHours()).padStart(2, '0')}:${String(startDate.getMinutes()).padStart(2, '0')}`;
+        const endTime = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
+
+        const busyBlock = {
+            date: isoDate, // YYYY-MM-DD
+            day: isoDate, // Algorithm uses "day" field - we use actual date here
+            startTime,
+            endTime,
+            title: event.summary || 'Busy',
+        };
+
+        console.log(`🔄 Event "${event.summary}": ${isoDate} ${startTime}-${endTime}`);
+
+        return busyBlock;
+    });
+
+    console.log(`🔄 Total busy blocks created: ${busyBlocks.length}`);
+    return busyBlocks;
 }
 
 /**

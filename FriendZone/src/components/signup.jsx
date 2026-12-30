@@ -45,8 +45,7 @@ export default function signup() {
         try {
             await api.updateProfile(userId, {
                 interests: [role, hobbies].filter(Boolean),
-                mbti: MBTI.toUpperCase().trim(),
-                calendarConnected: false
+                mbti: MBTI.toUpperCase().trim()
             });
 
             // Google Calendar auth is optional for signup. Skip the redirect here so

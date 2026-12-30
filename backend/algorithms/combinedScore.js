@@ -49,6 +49,7 @@ export function findBestMatches(user, allUsers, userWeights = null) {
   const interestMatches = interestsAlgorithm.findMatches(user, allUsers);
 
   // Step 2: Get schedule-based matches
+  console.log('IS THIS HAPPENING: Calculating schedule matches...');
   const scheduleMatches = gcalAlgorithm.findScheduleMatches(user, allUsers);
 
   // Step 3: Get MBTI-based matches

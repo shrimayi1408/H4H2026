@@ -69,23 +69,19 @@ function findOverlappingTimeSlots(userAvailability, otherAvailability) {
   userAvailability.forEach(userSlot => {
     otherAvailability.forEach(otherSlot => {
       // Check if time slots overlap
-      if (timeSlotsOverlap(userSlot, otherSlot)) {
-        // Calculate the overlapping period
-        const overlap = calculateOverlap(userSlot, otherSlot);
-        overlaps.push(overlap);
-      }
+      const overlap = calculateOverlap(userSlot, otherSlot);
+      if (overlap) overlaps.push(overlap);
     });
   });
 
   return overlaps;
 }
 
-/**
+/*
  * Check if two time slots overlap
  * @param {Object} slot1 - First time slot {day, startTime, endTime}
  * @param {Object} slot2 - Second time slot {day, startTime, endTime}
  * @returns {Boolean} - True if slots overlap
- */
 function timeSlotsOverlap(slot1, slot2) {
   // Must be the same day
   if (slot1.day !== slot2.day) return false;
@@ -99,6 +95,7 @@ function timeSlotsOverlap(slot1, slot2) {
   // Check if time ranges overlap
   return start1 < end2 && start2 < end1;
 }
+*/
 
 /**
  * Calculate the overlapping time period between two slots
@@ -107,21 +104,17 @@ function timeSlotsOverlap(slot1, slot2) {
  * @returns {Object} - Overlapping time slot with duration
  */
 function calculateOverlap(slot1, slot2) {
-  const start1 = timeToMinutes(slot1.startTime);
-  const end1 = timeToMinutes(slot1.endTime);
-  const start2 = timeToMinutes(slot2.startTime);
-  const end2 = timeToMinutes(slot2.endTime);
+  if (slot1.day !== slot2.day) return null;
 
-  // Find the overlapping period
-  const overlapStart = Math.max(start1, start2);
-  const overlapEnd = Math.min(end1, end2);
-  const durationMinutes = overlapEnd - overlapStart;
+  const start = Math.max(timeToMinutes(slot1.startTime), timeToMinutes(slot2.startTime));
+  const end = Math.min(timeToMinutes(slot1.endTime), timeToMinutes(slot2.endTime));
+  if (start >= end) return null;   // they don't cross
 
   return {
     day: slot1.day,
-    startTime: minutesToTime(overlapStart),
-    endTime: minutesToTime(overlapEnd),
-    duration: durationMinutes / 60,  // Convert to hours
+    startTime: minutesToTime(start),
+    endTime: minutesToTime(end),
+    duration: (end - start) / 60,
   };
 }
 
@@ -174,21 +167,35 @@ function minutesToTime(minutes) {
 
 /**
  * Converts busy blocks (from Google) into free time slots based on a 
- * standard window (e.g., 9 AM to 5 PM).
+ * standard window (e.g., 9 AM to 9 PM).
  * @param {Array} busyBlocks - The raw events from Google Calendar
- * @param {Object} baseWindow - {start: "09:00", end: "17:00"}
+ * @param {Object} baseWindow - {start: "09:00", end: "21:00"}
  */
 export function calculateFreeSlots(busyBlocks, baseWindow = { start: "09:00", end: "21:00" }) {
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  // Today through the same weekday next week, as local YYYY-MM-DD (same format as busy blocks)
+  const now = new Date();
+  const days = Array.from({ length: 8 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const date = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${month}-${date}`;
+  });
   let allFreeSlots = [];
 
-  days.forEach(day => {
+  days.forEach((day, dayIndex) => {
     // 1. Get busy blocks for this specific day and sort them by time
     const dayBusy = (busyBlocks || [])
       .filter(b => b.day === day)
       .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
 
+    console.log(`Filtering for ${day}: kept ${dayBusy.length} of ${(busyBlocks || []).length} blocks; block days:`,
+      (busyBlocks || []).map(b => b.day));
+
     let currentTime = timeToMinutes(baseWindow.start);
+    // Today: don't offer times that have already passed
+    if (dayIndex === 0) {
+      currentTime = Math.max(currentTime, now.getHours() * 60 + now.getMinutes());
+    }
     const endTimeLimit = timeToMinutes(baseWindow.end);
 
     dayBusy.forEach(block => {

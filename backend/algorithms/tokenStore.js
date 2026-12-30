@@ -1,6 +1,5 @@
 // tokenStore.js - Firebase-based token storage for Google Calendar OAuth
 import { db } from '../firebase.js';
-import { doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
 
 /**
  * Save Google Calendar OAuth tokens to user's Firestore document
@@ -9,26 +8,12 @@ import { doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
  */
 async function saveTokens(userId, tokens) {
   try {
-    const userRef = doc(db, 'users', userId);
-
-    // Check if user document exists
-    const userSnap = await getDoc(userRef);
-
-    if (userSnap.exists()) {
-      // Update existing document with calendar tokens
-      await updateDoc(userRef, {
-        googleCalendarTokens: tokens,
-        calendarConnected: true,
-        calendarLastUpdated: new Date().toISOString()
-      });
-    } else {
-      // Create new document with tokens
-      await setDoc(userRef, {
-        googleCalendarTokens: tokens,
-        calendarConnected: true,
-        calendarLastUpdated: new Date().toISOString()
-      });
-    }
+    // merge: true creates the document if needed and keeps its other fields
+    await db.collection('users').doc(userId).set({
+      googleCalendarTokens: tokens,
+      calendarConnected: true,
+      calendarLastUpdated: new Date().toISOString()
+    }, { merge: true });
 
     console.log(`Saved Google Calendar tokens for user ${userId}`);
     return true;
@@ -45,10 +30,9 @@ async function saveTokens(userId, tokens) {
  */
 async function getTokens(userId) {
   try {
-    const userRef = doc(db, 'users', userId);
-    const userSnap = await getDoc(userRef);
+    const userSnap = await db.collection('users').doc(userId).get();
 
-    if (userSnap.exists()) {
+    if (userSnap.exists) {
       const userData = userSnap.data();
       return userData.googleCalendarTokens || null;
     }
