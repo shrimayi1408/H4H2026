@@ -1,3 +1,4 @@
+/*
 // calendarController.js - handles routes for calendar integration (OAuth and events)
 import * as googleCalendar from '../algorithms/googleCalendar.js';
 import * as tokenStore from '../algorithms/tokenStore.js';
@@ -73,3 +74,4 @@ export async function getEvents(req, res) {
     res.status(500).json({ success: false, error: err.message });
   }
 };
+*/

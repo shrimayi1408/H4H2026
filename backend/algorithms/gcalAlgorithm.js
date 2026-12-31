@@ -10,8 +10,8 @@
  * @returns {Array} - Users with schedule overlap scores
  */
 export function findScheduleMatches(user, allUsers) {
-  // SETTING: Minimum duration for a hangout (0.5 = 30 minutes)
-  const MIN_HANGOUT_DURATION = 0.5;
+  // SETTING: Minimum duration for a hangout (0.75 = 45 minutes)
+  const MIN_HANGOUT_DURATION = 0.75; // 45 minutes
 
   // Calculate schedule compatibility for each user
   const scheduleMatches = allUsers
@@ -42,7 +42,7 @@ export function findScheduleMatches(user, allUsers) {
       return {
         ...otherUser,
         scheduleScore: Math.round(scheduleScore),
-        overlappingSlots,              // Array of matching time slots
+        overlappingSlots: qualitySlots,              // Array of matching time slots
         totalOverlapHours,              // Total hours available together
       };
     })
@@ -76,26 +76,6 @@ function findOverlappingTimeSlots(userAvailability, otherAvailability) {
 
   return overlaps;
 }
-
-/*
- * Check if two time slots overlap
- * @param {Object} slot1 - First time slot {day, startTime, endTime}
- * @param {Object} slot2 - Second time slot {day, startTime, endTime}
- * @returns {Boolean} - True if slots overlap
-function timeSlotsOverlap(slot1, slot2) {
-  // Must be the same day
-  if (slot1.day !== slot2.day) return false;
-
-  // Convert times to minutes for easier comparison
-  const start1 = timeToMinutes(slot1.startTime);
-  const end1 = timeToMinutes(slot1.endTime);
-  const start2 = timeToMinutes(slot2.startTime);
-  const end2 = timeToMinutes(slot2.endTime);
-
-  // Check if time ranges overlap
-  return start1 < end2 && start2 < end1;
-}
-*/
 
 /**
  * Calculate the overlapping time period between two slots
@@ -200,7 +180,7 @@ export function calculateFreeSlots(busyBlocks, baseWindow = { start: "09:00", en
 
     dayBusy.forEach(block => {
       const blockStart = timeToMinutes(block.startTime);
-      const blockEnd = timeToMinutes(block.endTime);
+      const blockEnd = block.endTime <= block.startTime ? 24 * 60 : timeToMinutes(block.endTime);
 
       // If there is a gap between now and the next meeting, that's FREE TIME
       if (blockStart > currentTime) {

@@ -35,8 +35,7 @@ function getOAuthClientFromTokens(tokens) {
 }
 
 async function listEvents(tokens, { calendarId = 'primary', timeMin, timeMax, maxResults = 10 } = {}) {
-  const auth = getOAuthClientFromTokens(tokens);
-  const calendar = google.calendar({ version: 'v3', auth });
+  const calendar = google.calendar({ version: 'v3', auth: getOAuthClientFromTokens(tokens) });
 
   const res = await calendar.events.list({
     calendarId,
@@ -50,8 +49,21 @@ async function listEvents(tokens, { calendarId = 'primary', timeMin, timeMax, ma
   return res.data.items || [];
 }
 
+async function listEventsFromOwnedCalendars(tokens, options) {
+  const calendar = google.calendar({ version: 'v3', auth: getOAuthClientFromTokens(tokens) });
+
+  // every calendar you own: primary, SCU events, etc.
+  const { data } = await calendar.calendarList.list({ minAccessRole: 'owner' });
+
+  const results = await Promise.all(
+    data.items.map(cal => listEvents(tokens, { ...options, calendarId: cal.id }))
+  );
+  return results.flat();   // combine into one list
+}
+
 export {
   generateAuthUrl,
   getTokensFromCode,
   listEvents,
+  listEventsFromOwnedCalendars,
 };

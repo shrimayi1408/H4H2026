@@ -24,13 +24,13 @@ async function getUserAvailability(userId) {
     const timeMax = twoWeeksLater.toISOString();
 
     // Fetch events from Google Calendar
-    const events = await googleCalendar.listEvents(tokens, {
+    const events = await googleCalendar.listEventsFromOwnedCalendars(tokens, {
         timeMin,
         timeMax,
         maxResults: 100,
     });
 
-    // Convert events to availability slots (format expected by algorithm)
+    // Convert events to busy slots (format expected by algorithm)
     const availability = convertEventsToAvailability(events);
 
     return {

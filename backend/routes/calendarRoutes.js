@@ -1,3 +1,4 @@
+/*
 import express from 'express';
 import * as calendarController from '../controllers/calendarController.js';
 
@@ -8,3 +9,4 @@ router.get('/auth/callback', calendarController.oauthCallback);
 router.get('/:userId/events', calendarController.getEvents);
 
 export default router;
+*/

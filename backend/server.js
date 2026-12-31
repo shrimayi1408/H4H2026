@@ -3,9 +3,9 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
-import authRoutes from './routes/authRoutes.js';
+//import authRoutes from './routes/authRoutes.js';
 import matchRoutes from './routes/matchRoutes.js';
-import calendarRoutes from './routes/calendarRoutes.js';
+//import calendarRoutes from './routes/calendarRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -31,10 +31,10 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.use('/api/auth', authRoutes);
+//app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/matches', matchRoutes);
-app.use('/api/calendar', calendarRoutes);
+app.use('/api/matches', matchRoutes); //PROBLEM STARTED HERE IN BACKEND
+//app.use('/api/calendar', calendarRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
